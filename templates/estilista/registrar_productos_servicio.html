@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Registrar Productos - Clínica Estética{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h1 class="mb-4">
+        <i class="bi bi-cart-plus me-2"></i>Seleccionar Productos para el Servicio
+    </h1>
+
+    {% if messages %}
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    <div class="row">
+        <!-- Información del Servicio -->
+        <div class="col-md-4">
+            <div class="card sticky-top" style="top: 20px;">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Información del Servicio</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Cliente:</strong><br>{{ servicio.cliente.username }}</p>
+                    <p><strong>Servicio:</strong><br>{{ servicio.get_tipo_servicio_display }}</p>
+                    <p><strong>Fecha:</strong><br>{{ servicio.fecha_servicio|date:"d/m/Y H:i" }}</p>
+                    
+                    <hr>
+                    
+                    <h6><i class="bi bi-cart-check me-2"></i>Productos Agregados:</h6>
+                    {% if productos_agregados %}
+                    <ul class="list-group list-group-flush mb-3">
+                        {% for pc in productos_agregados %}
+                        <li class="list-group-item px-0">
+                            <small>
+                                <strong>{{ pc.producto.nombre }}</strong><br>
+                                Cant: {{ pc.cantidad }} × ${{ pc.producto.precio }} = <strong>${{ pc.total }}</strong>
+                            </small>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    <div class="alert alert-success mb-0">
+                        <strong>Total: ${{ total_servicio }}</strong>
+                    </div>
+                    {% else %}
+                    <p class="text-muted"><small>Aún no se han agregado productos</small></p>
+                    {% endif %}
+                    
+                    <hr>
+                    
+                    <a href="{% url 'clientes:finalizar_servicio' servicio.id %}" class="btn btn-success w-100">
+                        <i class="bi bi-check-circle me-2"></i>Finalizar Servicio
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lista de Productos Disponibles -->
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-box-seam me-2"></i>Productos Disponibles</h5>
+                </div>
+                <div class="card-body">
+                    {% if productos %}
+                    <div class="row row-cols-1 row-cols-md-2 g-3">
+                        {% for producto in productos %}
+                        <div class="col">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h6 class="card-title">{{ producto.nombre }}</h6>
+                                    <p class="card-text">
+                                        <small>
+                                            <span class="badge bg-info">{{ producto.tipo }}</span><br>
+                                            <strong>Precio:</strong> ${{ producto.precio }}<br>
+                                            <strong>Stock:</strong> 
+                                            {% if producto.cantidad_en_stock > 10 %}
+                                            <span class="badge bg-success">{{ producto.cantidad_en_stock }}</span>
+                                            {% elif producto.cantidad_en_stock > 0 %}
+                                            <span class="badge bg-warning">{{ producto.cantidad_en_stock }}</span>
+                                            {% else %}
+                                            <span class="badge bg-danger">Sin stock</span>
+                                            {% endif %}
+                                        </small>
+                                    </p>
+                                    
+                                    <form method="post" class="d-flex gap-2">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="producto_id" value="{{ producto.id }}">
+                                        <input type="number" name="cantidad" value="1" min="1" max="{{ producto.cantidad_en_stock }}" class="form-control form-control-sm" style="width: 70px;">
+                                        <button type="submit" class="btn btn-sm btn-primary flex-grow-1" {% if producto.cantidad_en_stock == 0 %}disabled{% endif %}>
+                                            <i class="bi bi-plus-circle me-1"></i>Agregar
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        No hay productos disponibles en stock.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

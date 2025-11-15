@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Historial de Consumos - Clínica Estética{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="bi bi-clock-history me-2"></i>Historial de Productos Consumidos</h1>
+        <a href="{% url 'clientes:registrar_consumo' %}" class="btn btn-success">
+            <i class="bi bi-plus-circle me-1"></i> Registrar Nuevo Consumo
+        </a>
+    </div>
+
+    <!-- Barra de búsqueda -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" action="{% url 'clientes:historial_consumos' %}">
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text" 
+                           name="q" 
+                           class="form-control" 
+                           placeholder="Buscar por cliente o producto..." 
+                           value="{{ request.GET.q }}">
+                    <button class="btn btn-primary" type="submit">Buscar</button>
+                    {% if request.GET.q %}
+                    <a href="{% url 'clientes:historial_consumos' %}" class="btn btn-outline-secondary">
+                        Limpiar
+                    </a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Estadísticas -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card text-white bg-info">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-cart-check-fill"></i> Total de Consumos</h5>
+                    <h2>{{ total_consumos }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-currency-dollar"></i> Total Facturado</h5>
+                    <h2>${{ total_facturado|floatformat:2 }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla de consumos -->
+    <div class="card">
+        <div class="card-body">
+            {% if consumos %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Cliente</th>
+                            <th>Producto</th>
+                            <th>Cantidad</th>
+                            <th>Precio Unit.</th>
+                            <th>Total</th>
+                            <th>Fecha</th>
+                            <th>Registrado Por</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for consumo in consumos %}
+                        <tr>
+                            <td>{{ consumo.id }}</td>
+                            <td>
+                                <i class="bi bi-person-fill text-primary"></i>
+                                <strong>{{ consumo.cliente.username }}</strong>
+                            </td>
+                            <td>{{ consumo.producto.nombre }}</td>
+                            <td><span class="badge bg-info">{{ consumo.cantidad }}</span></td>
+                            <td>${{ consumo.producto.precio }}</td>
+                            <td><strong>${{ consumo.total }}</strong></td>
+                            <td>{{ consumo.fecha_consumo|date:"d/m/Y H:i" }}</td>
+                            <td>
+                                <span class="badge bg-secondary">{{ consumo.registrado_por.username }}</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-info text-center">
+                <i class="bi bi-info-circle-fill me-2"></i>
+                {% if request.GET.q %}
+                No se encontraron consumos que coincidan con "{{ request.GET.q }}"
+                {% else %}
+                No hay consumos registrados aún.
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block title %}Lista de Clientes - Clínica Estética{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="bi bi-people-fill me-2"></i>Gestión de Clientes Registrados</h1>
+    </div>
+
+    <!-- Barra de búsqueda -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" action="{% url 'clientes:lista_clientes' %}">
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text" 
+                           name="q" 
+                           class="form-control" 
+                           placeholder="Buscar por nombre de usuario, email, nombre o apellido..." 
+                           value="{{ request.GET.q }}">
+                    <button class="btn btn-primary" type="submit">Buscar</button>
+                    {% if request.GET.q %}
+                    <a href="{% url 'clientes:lista_clientes' %}" class="btn btn-outline-secondary">
+                        Limpiar
+                    </a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Estadísticas rápidas -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-people-fill"></i> Total Clientes</h5>
+                    <h2>{{ total_clientes }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-check-circle-fill"></i> Clientes Activos</h5>
+                    <h2>{{ clientes_activos }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-x-circle-fill"></i> Clientes Inactivos</h5>
+                    <h2>{{ clientes_inactivos }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla de clientes -->
+    <div class="card">
+        <div class="card-body">
+            {% if clientes %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Usuario</th>
+                            <th>Nombre Completo</th>
+                            <th>Email</th>
+                            <th>Fecha Registro</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cliente in clientes %}
+                        <tr>
+                            <td>{{ cliente.id }}</td>
+                            <td>
+                                <strong>{{ cliente.username }}</strong>
+                            </td>
+                            <td>
+                                {% if cliente.first_name or cliente.last_name %}
+                                    {{ cliente.first_name }} {{ cliente.last_name }}
+                                {% else %}
+                                    <span class="text-muted">No especificado</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <i class="bi bi-envelope-fill text-info"></i>
+                                {{ cliente.email }}
+                            </td>
+                            <td>{{ cliente.date_joined|date:"d/m/Y H:i" }}</td>
+                            <td>
+                                {% if cliente.is_active %}
+                                <span class="badge bg-success">Activo</span>
+                                {% else %}
+                                <span class="badge bg-secondary">Inactivo</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <a href="{% url 'clientes:detalle_cliente' cliente.id %}" 
+                                       class="btn btn-sm btn-info" 
+                                       title="Ver detalles">
+                                        <i class="bi bi-eye-fill"></i>
+                                    </a>
+                                    <a href="{% url 'clientes:modificar_cliente' cliente.id %}" 
+                                       class="btn btn-sm btn-warning" 
+                                       title="Modificar">
+                                        <i class="bi bi-pencil-fill"></i>
+                                    </a>
+                                    <a href="{% url 'clientes:eliminar_cliente' cliente.id %}" 
+                                       class="btn btn-sm btn-danger" 
+                                       title="Eliminar">
+                                        <i class="bi bi-trash-fill"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-info text-center">
+                <i class="bi bi-info-circle-fill me-2"></i>
+                {% if request.GET.q %}
+                No se encontraron clientes que coincidan con "{{ request.GET.q }}"
+                {% else %}
+                No hay clientes registrados aún.
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

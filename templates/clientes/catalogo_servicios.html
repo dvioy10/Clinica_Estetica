@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="bi bi-grid me-2"></i>Catálogo de Servicios</h1>
+    </div>
+
+    <!-- Filtros por categoría -->
+    <div class="mb-4">
+        <div class="btn-group" role="group">
+            <a href="{% url 'clientes:catalogo_servicios' %}" 
+               class="btn {% if not categoria_actual %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                <i class="bi bi-grid-fill me-1"></i>Todos
+            </a>
+            {% for cat_value, cat_display in categorias_choices %}
+            <a href="{% url 'clientes:catalogo_servicios' %}?categoria={{ cat_value }}" 
+               class="btn {% if categoria_actual == cat_value %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                {{ cat_display }}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Grid de servicios -->
+    {% if servicios %}
+    <div class="row">
+        {% for servicio in servicios %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                {% if servicio.imagen %}
+                <img src="{{ servicio.imagen.url }}" class="card-img-top" alt="{{ servicio.nombre }}" style="height: 200px; object-fit: cover;">
+                {% else %}
+                <div class="card-img-top bg-gradient text-white d-flex align-items-center justify-content-center" 
+                     style="height: 200px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <i class="bi bi-scissors" style="font-size: 4rem;"></i>
+                </div>
+                {% endif %}
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h5 class="card-title mb-0">{{ servicio.nombre }}</h5>
+                        <span class="badge bg-info">{{ servicio.get_categoria_display }}</span>
+                    </div>
+                    <p class="card-text text-muted flex-grow-1">{{ servicio.descripcion|truncatewords:20 }}</p>
+                    
+                    <div class="mt-auto">
+                        <hr>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <small class="text-muted">
+                                    <i class="bi bi-clock me-1"></i>{{ servicio.duracion_estimada }} min
+                                </small>
+                            </div>
+                            <h4 class="text-primary mb-0">${{ servicio.precio }}</h4>
+                        </div>
+                        <button class="btn btn-primary w-100 mt-3" data-bs-toggle="modal" 
+                                data-bs-target="#servicioModal{{ servicio.id }}">
+                            <i class="bi bi-info-circle me-1"></i>Ver Detalles
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal con detalles del servicio -->
+        <div class="modal fade" id="servicioModal{{ servicio.id }}" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">{{ servicio.nombre }}</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        {% if servicio.imagen %}
+                        <img src="{{ servicio.imagen.url }}" class="img-fluid mb-3 rounded" alt="{{ servicio.nombre }}">
+                        {% endif %}
+                        
+                        <div class="mb-3">
+                            <span class="badge bg-info mb-2">{{ servicio.get_categoria_display }}</span>
+                            <h4 class="text-primary">${{ servicio.precio }}</h4>
+                        </div>
+                        
+                        <p><strong>Descripción:</strong></p>
+                        <p>{{ servicio.descripcion }}</p>
+                        
+                        <p><strong><i class="bi bi-clock me-2"></i>Duración estimada:</strong> {{ servicio.duracion_estimada }} minutos</p>
+                        
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle me-2"></i>
+                            <strong>Para agendar este servicio:</strong> Contacta con nuestro personal o visítanos en la clínica.
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle me-2"></i>
+        <strong>No hay servicios disponibles en esta categoría.</strong>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

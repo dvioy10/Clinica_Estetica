@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block title %}Modificar Producto - Clínica Estética{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white py-3">
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-pencil-square text-warning fs-3 me-3"></i>
+                    <div>
+                        <h3 class="mb-0">Modificar Producto</h3>
+                        <p class="text-muted mb-0 small">Actualiza la información del producto</p>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body p-4">
+                <div class="alert alert-info mb-4">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Editando: <strong>{{ producto.nombre }}</strong> (ID: #{{ producto.id }})
+                </div>
+                
+                {% if producto.imagen %}
+                <div class="text-center mb-4">
+                    <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}" class="img-thumbnail" style="max-height: 200px;">
+                    <p class="small text-muted mt-2">Imagen actual</p>
+                </div>
+                {% endif %}
+                
+                <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.nombre.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-tag me-1"></i>Nombre del Producto
+                            </label>
+                            {{ form.nombre }}
+                            {% if form.nombre.errors %}
+                                <div class="text-danger small mt-1">{{ form.nombre.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.tipo.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-collection me-1"></i>Tipo de Producto
+                            </label>
+                            {{ form.tipo }}
+                            {% if form.tipo.errors %}
+                                <div class="text-danger small mt-1">{{ form.tipo.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.descripcion.id_for_label }}" class="form-label fw-bold">
+                            <i class="bi bi-text-paragraph me-1"></i>Descripción
+                        </label>
+                        {{ form.descripcion }}
+                        {% if form.descripcion.errors %}
+                            <div class="text-danger small mt-1">{{ form.descripcion.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.imagen.id_for_label }}" class="form-label fw-bold">
+                            <i class="bi bi-image me-1"></i>Imagen del Producto
+                        </label>
+                        {{ form.imagen }}
+                        {% if form.imagen.errors %}
+                            <div class="text-danger small mt-1">{{ form.imagen.errors }}</div>
+                        {% endif %}
+                        <small class="text-muted d-block mt-1">Sube una nueva imagen para reemplazar la actual (Opcional)</small>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.precio.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-currency-dollar me-1"></i>Precio
+                            </label>
+                            {{ form.precio }}
+                            {% if form.precio.errors %}
+                                <div class="text-danger small mt-1">{{ form.precio.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.cantidad_en_stock.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-box-seam me-1"></i>Cantidad en Stock
+                            </label>
+                            {{ form.cantidad_en_stock }}
+                            {% if form.cantidad_en_stock.errors %}
+                                <div class="text-danger small mt-1">{{ form.cantidad_en_stock.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between mt-4">
+                        <a href="{% url 'inventario:index' %}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left me-2"></i>Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-warning text-white">
+                            <i class="bi bi-save me-2"></i>Actualizar Producto
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-control, .form-select {
+        border: 1px solid #ddd;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #ffc107;
+        box-shadow: 0 0 0 0.2rem rgba(255, 193, 7, 0.25);
+    }
+    
+    .card-header {
+        border-bottom: 3px solid #ffc107;
+    }
+</style>
+{% endblock %}

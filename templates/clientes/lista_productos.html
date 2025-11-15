@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Catálogo de Productos - Clínica Estética{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="bi bi-box-seam me-2"></i>Catálogo de Productos</h1>
+        <a href="{% url 'clientes:lista_clientes' %}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Volver a Clientes
+        </a>
+    </div>
+
+    <!-- Barra de búsqueda -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" action="{% url 'clientes:lista_productos' %}">
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text" 
+                           name="q" 
+                           class="form-control" 
+                           placeholder="Buscar por nombre, tipo o descripción..." 
+                           value="{{ request.GET.q }}">
+                    <button class="btn btn-primary" type="submit">Buscar</button>
+                    {% if request.GET.q %}
+                    <a href="{% url 'clientes:lista_productos' %}" class="btn btn-outline-secondary">
+                        Limpiar
+                    </a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Estadística -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-box-seam"></i> Total de Productos</h5>
+                    <h2>{{ total_productos }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla de productos -->
+    <div class="card">
+        <div class="card-body">
+            {% if productos %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Imagen</th>
+                            <th>Nombre</th>
+                            <th>Tipo</th>
+                            <th>Precio</th>
+                            <th>Stock</th>
+                            <th>Descripción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for producto in productos %}
+                        <tr>
+                            <td>
+                                {% if producto.imagen %}
+                                <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 5px;">
+                                {% else %}
+                                <div style="width: 50px; height: 50px; background: #e9ecef; border-radius: 5px; display: flex; align-items: center; justify-content: center;">
+                                    <i class="bi bi-image text-muted"></i>
+                                </div>
+                                {% endif %}
+                            </td>
+                            <td><strong>{{ producto.nombre }}</strong></td>
+                            <td><span class="badge bg-info">{{ producto.tipo }}</span></td>
+                            <td><strong>${{ producto.precio }}</strong></td>
+                            <td>
+                                {% if producto.cantidad_en_stock > 10 %}
+                                <span class="badge bg-success">{{ producto.cantidad_en_stock }}</span>
+                                {% elif producto.cantidad_en_stock > 0 %}
+                                <span class="badge bg-warning">{{ producto.cantidad_en_stock }}</span>
+                                {% else %}
+                                <span class="badge bg-danger">Sin stock</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ producto.descripcion|truncatewords:10 }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-info text-center">
+                <i class="bi bi-info-circle-fill me-2"></i>
+                {% if request.GET.q %}
+                No se encontraron productos que coincidan con "{{ request.GET.q }}"
+                {% else %}
+                No hay productos disponibles.
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

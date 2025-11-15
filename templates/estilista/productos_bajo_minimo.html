@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Productos Bajo Mínimo - Clínica Estética{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h1 class="mb-4">
+        <i class="bi bi-exclamation-triangle text-warning me-2"></i>Productos con Stock Bajo
+    </h1>
+
+    <div class="alert alert-warning">
+        <i class="bi bi-info-circle-fill me-2"></i>
+        Estos productos tienen 10 unidades o menos en stock. Considera informar al administrador para reabastecer.
+    </div>
+
+    <!-- Estadística -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-exclamation-triangle"></i> Productos Bajos</h5>
+                    <h2>{{ total_productos_bajos }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla de productos -->
+    {% if productos %}
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Tipo</th>
+                            <th>Stock Actual</th>
+                            <th>Precio</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for producto in productos %}
+                        <tr>
+                            <td><strong>{{ producto.nombre }}</strong></td>
+                            <td><span class="badge bg-info">{{ producto.tipo }}</span></td>
+                            <td>
+                                {% if producto.cantidad_en_stock == 0 %}
+                                <span class="badge bg-danger fs-6">{{ producto.cantidad_en_stock }}</span>
+                                {% elif producto.cantidad_en_stock <= 5 %}
+                                <span class="badge bg-danger fs-6">{{ producto.cantidad_en_stock }}</span>
+                                {% else %}
+                                <span class="badge bg-warning fs-6">{{ producto.cantidad_en_stock }}</span>
+                                {% endif %}
+                            </td>
+                            <td>${{ producto.precio }}</td>
+                            <td>
+                                {% if producto.cantidad_en_stock == 0 %}
+                                <span class="badge bg-danger">Sin stock</span>
+                                {% elif producto.cantidad_en_stock <= 5 %}
+                                <span class="badge bg-danger">Crítico</span>
+                                {% else %}
+                                <span class="badge bg-warning">Bajo</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-success text-center">
+        <i class="bi bi-check-circle-fill me-2"></i>
+        ¡Excelente! No hay productos con stock bajo.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

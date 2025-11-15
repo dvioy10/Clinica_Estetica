@@ -1,0 +1,201 @@
+{% extends 'base.html' %}
+
+{% block title %}Bienvenido - Clínica Estética{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section text-white text-center py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 text-lg-start mb-4 mb-lg-0">
+                <h1 class="display-3 fw-bold mb-4">
+                    Bienvenido a<br>
+                    <span class="text-gradient">Clínica Estética</span>
+                </h1>
+                <p class="lead mb-4">
+                    Sistema de gestión de inventario profesional para tu clínica de belleza.
+                    Controla tus productos, stock y operaciones de manera eficiente.
+                </p>
+                <div class="d-flex gap-3 justify-content-center justify-content-lg-start">
+                    {% if user.is_authenticated %}
+                        {% if user.is_staff or user.is_superuser %}
+                        <a href="{% url 'inventario:index' %}" class="btn btn-light btn-lg px-4">
+                            <i class="bi bi-box-seam me-2"></i>Ver Inventario
+                        </a>
+                        <a href="{% url 'inventario:agregar_producto' %}" class="btn btn-outline-light btn-lg px-4">
+                            <i class="bi bi-plus-circle me-2"></i>Agregar Producto
+                        </a>
+                        {% else %}
+                        <a href="{% url 'inventario:catalogo_productos' %}" class="btn btn-light btn-lg px-4">
+                            <i class="bi bi-cart me-2"></i>Ver Productos
+                        </a>
+                        {% endif %}
+                    {% else %}
+                        <a href="{% url 'inventario:registro' %}" class="btn btn-light btn-lg px-4">
+                            <i class="bi bi-person-plus me-2"></i>Registrarse
+                        </a>
+                        <a href="{% url 'inventario:login' %}" class="btn btn-outline-light btn-lg px-4">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Iniciar Sesión
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="hero-image">
+                    <i class="bi bi-heart-pulse-fill" style="font-size: 15rem; opacity: 0.9;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <h2 class="display-5 fw-bold mb-3">¿Por qué elegirnos?</h2>
+        <p class="text-muted lead">Gestiona tu inventario de forma profesional y eficiente</p>
+    </div>
+    
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="text-center">
+                <p class="lead text-muted mb-4" style="font-size: 1.2rem; line-height: 2;">
+                    En <strong>Clínica Estética</strong>, nos especializamos en ofrecer productos de la más alta calidad 
+                    para el cuidado y belleza de tu piel. Contamos con un amplio catálogo de tratamientos profesionales, 
+                    cosméticos de marcas reconocidas y equipamiento de última generación. Nuestro compromiso es brindarte 
+                    soluciones efectivas respaldadas por años de experiencia en el sector estético. Además, garantizamos 
+                    disponibilidad constante de inventario, entregas rápidas y asesoría personalizada para que siempre 
+                    encuentres exactamente lo que necesitas para tu clínica o uso personal.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Section -->
+{% if user.is_staff or user.is_superuser %}
+<div class="stats-section py-5">
+    <div class="container">
+        <div class="text-center text-white mb-4">
+            <h2 class="display-6 fw-bold mb-3">Tu Inventario en Números</h2>
+        </div>
+        <div class="row g-4 text-center text-white">
+            <div class="col-md-3">
+                <div class="stat-card p-4">
+                    <i class="bi bi-box-seam fs-1 mb-2"></i>
+                    <h3 class="display-4 fw-bold">{{ total_productos }}</h3>
+                    <p class="mb-0">Productos Totales</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card p-4">
+                    <i class="bi bi-check-circle fs-1 mb-2"></i>
+                    <h3 class="display-4 fw-bold">{{ productos_disponibles }}</h3>
+                    <p class="mb-0">En Stock</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card p-4">
+                    <i class="bi bi-exclamation-triangle fs-1 mb-2"></i>
+                    <h3 class="display-4 fw-bold">{{ productos_bajos }}</h3>
+                    <p class="mb-0">Stock Bajo</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card p-4">
+                    <i class="bi bi-x-circle fs-1 mb-2"></i>
+                    <h3 class="display-4 fw-bold">{{ productos_criticos }}</h3>
+                    <p class="mb-0">Críticos</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Hero Section */
+    .hero-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 60vh;
+        display: flex;
+        align-items: center;
+        border-radius: 0 0 50px 50px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+    
+    .text-gradient {
+        background: linear-gradient(to right, #fff 0%, #f0f0f0 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    
+    .hero-image {
+        animation: float 3s ease-in-out infinite;
+    }
+    
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-20px); }
+    }
+    
+    /* Feature Cards */
+    .feature-card {
+        transition: all 0.3s ease;
+        border-radius: 15px;
+    }
+    
+    .feature-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.2) !important;
+    }
+    
+    .feature-icon i {
+        font-size: 4rem;
+    }
+    
+    .text-purple {
+        color: #764ba2;
+    }
+    
+    /* Stats Section */
+    .stats-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 30px;
+        margin: 2rem 0;
+    }
+    
+    .stat-card {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 15px;
+        backdrop-filter: blur(10px);
+        transition: all 0.3s ease;
+    }
+    
+    .stat-card:hover {
+        background: rgba(255, 255, 255, 0.2);
+        transform: scale(1.05);
+    }
+    
+    /* CTA Section */
+    .cta-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 30px;
+        margin: 2rem 0;
+    }
+    
+    .btn-light:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    }
+    
+    .btn-outline-light:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+        transform: translateY(-3px);
+    }
+</style>
+{% endblock %}

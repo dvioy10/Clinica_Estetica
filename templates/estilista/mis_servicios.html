@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Mis Servicios - Clínica Estética{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="bi bi-list-check me-2"></i>Mis Servicios Realizados</h1>
+        <a href="{% url 'clientes:buscar_cliente_servicio' %}" class="btn btn-success">
+            <i class="bi bi-plus-circle me-1"></i> Nuevo Servicio
+        </a>
+    </div>
+
+    {% if messages %}
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    <!-- Estadísticas -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-list-check"></i> Total Servicios</h5>
+                    <h2>{{ total_servicios }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-check-circle"></i> Completados</h5>
+                    <h2>{{ servicios_completados }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-clock-history"></i> Pendientes</h5>
+                    <h2>{{ servicios_pendientes }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lista de Servicios -->
+    {% if servicios %}
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Cliente</th>
+                            <th>Tipo de Servicio</th>
+                            <th>Fecha</th>
+                            <th>Productos Usados</th>
+                            <th>Total</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for servicio in servicios %}
+                        <tr>
+                            <td>{{ servicio.id }}</td>
+                            <td>
+                                <i class="bi bi-person-fill text-primary"></i>
+                                <strong>{{ servicio.cliente.username }}</strong>
+                            </td>
+                            <td>
+                                <span class="badge bg-info">{{ servicio.get_tipo_servicio_display }}</span>
+                            </td>
+                            <td>{{ servicio.fecha_servicio|date:"d/m/Y H:i" }}</td>
+                            <td>
+                                <span class="badge bg-secondary">{{ servicio.productos_consumidos.count }}</span>
+                            </td>
+                            <td><strong>${{ servicio.total }}</strong></td>
+                            <td>
+                                {% if servicio.completado %}
+                                <span class="badge bg-success">
+                                    <i class="bi bi-check-circle me-1"></i>Completado
+                                </span>
+                                {% else %}
+                                <span class="badge bg-warning">
+                                    <i class="bi bi-clock-history me-1"></i>Pendiente
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if not servicio.completado %}
+                                <a href="{% url 'clientes:registrar_productos_servicio' servicio.id %}" class="btn btn-sm btn-primary" title="Continuar">
+                                    <i class="bi bi-play-fill"></i>
+                                </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-info text-center">
+        <i class="bi bi-info-circle-fill me-2"></i>
+        No has realizado ningún servicio aún. ¡Comienza buscando un cliente!
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

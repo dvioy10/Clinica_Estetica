@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Buscar Cliente - Clínica Estética{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h1 class="mb-4">
+        <i class="bi bi-search me-2"></i>Buscar Cliente para Iniciar Servicio
+    </h1>
+
+    <!-- Barra de búsqueda -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" action="{% url 'clientes:buscar_cliente_servicio' %}">
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text" 
+                           name="q" 
+                           class="form-control form-control-lg" 
+                           placeholder="Buscar por nombre de usuario, email, nombre o apellido..." 
+                           value="{{ query }}"
+                           autofocus>
+                    <button class="btn btn-primary btn-lg" type="submit">Buscar</button>
+                    {% if query %}
+                    <a href="{% url 'clientes:buscar_cliente_servicio' %}" class="btn btn-outline-secondary btn-lg">
+                        Limpiar
+                    </a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if query %}
+        {% if clientes %}
+        <!-- Resultados de búsqueda -->
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-people-fill me-2"></i>Clientes Encontrados ({{ clientes.count }})</h5>
+            </div>
+            <div class="card-body">
+                <div class="row row-cols-1 row-cols-md-2 g-4">
+                    {% for cliente in clientes %}
+                    <div class="col">
+                        <div class="card h-100 border-primary">
+                            <div class="card-body">
+                                <h5 class="card-title">
+                                    <i class="bi bi-person-circle me-2"></i>{{ cliente.username }}
+                                </h5>
+                                <p class="card-text">
+                                    <strong>Email:</strong> {{ cliente.email }}<br>
+                                    {% if cliente.first_name or cliente.last_name %}
+                                    <strong>Nombre:</strong> {{ cliente.first_name }} {{ cliente.last_name }}<br>
+                                    {% endif %}
+                                    <strong>Registrado:</strong> {{ cliente.date_joined|date:"d/m/Y" }}
+                                </p>
+                                <a href="{% url 'clientes:iniciar_servicio' cliente.id %}" class="btn btn-success w-100">
+                                    <i class="bi bi-scissors me-2"></i>Iniciar Servicio
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            No se encontraron clientes que coincidan con "{{ query }}"
+        </div>
+        {% endif %}
+    {% else %}
+    <div class="alert alert-info text-center">
+        <i class="bi bi-info-circle-fill me-2"></i>
+        <strong>Ingresa un nombre de usuario, email o nombre para buscar un cliente y comenzar un servicio.</strong>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

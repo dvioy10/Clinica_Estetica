@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+
+{% block title %}Eliminar Producto - Clínica Estética{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-danger">
+            <div class="card-header bg-danger text-white py-3">
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-exclamation-triangle-fill fs-3 me-3"></i>
+                    <div>
+                        <h3 class="mb-0">Confirmar Eliminación</h3>
+                        <p class="mb-0 small">Esta acción no se puede deshacer</p>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body p-4">
+                <div class="alert alert-danger d-flex align-items-center mb-4" role="alert">
+                    <i class="bi bi-exclamation-circle-fill fs-4 me-3"></i>
+                    <div>
+                        <strong>¡Advertencia!</strong> Estás a punto de eliminar este producto permanentemente.
+                    </div>
+                </div>
+                
+                {% if producto.imagen %}
+                    <div class="text-center mb-3">
+                        <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}" class="img-thumbnail" style="max-height: 200px;">
+                    </div>
+                {% endif %} 
+                
+                <div class="card mb-4">
+                    <div class="card-body">
+                        {% if producto.imagen %}
+                        <div class="text-center mb-3">
+                            <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}" class="img-thumbnail" style="max-height: 200px;">
+                        </div>
+                        {% endif %}
+                        <h5 class="card-title mb-3">
+                            <i class="bi bi-box-seam me-2 text-primary"></i>
+                            Detalles del Producto a Eliminar
+                        </h5>
+                        <hr>
+                        <div class="row mb-2">
+                            <div class="col-4 fw-bold text-muted">ID:</div>
+                            <div class="col-8">#{{ producto.id }}</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-4 fw-bold text-muted">Nombre:</div>
+                            <div class="col-8">{{ producto.nombre }}</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-4 fw-bold text-muted">Tipo:</div>
+                            <div class="col-8">
+                                <span class="badge bg-info">{{ producto.tipo }}</span>
+                            </div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-4 fw-bold text-muted">Descripción:</div>
+                            <div class="col-8">{{ producto.descripcion }}</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-4 fw-bold text-muted">Precio:</div>
+                            <div class="col-8 text-success fw-bold">${{ producto.precio }}</div>
+                        </div>
+                        <div class="row">
+                            <div class="col-4 fw-bold text-muted">Stock:</div>
+                            <div class="col-8">
+                                <span class="badge {% if producto.cantidad_en_stock > 10 %}bg-success{% elif producto.cantidad_en_stock > 5 %}bg-warning{% else %}bg-danger{% endif %}">
+                                    {{ producto.cantidad_en_stock }} unidades
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="alert alert-warning">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <small>¿Estás seguro de que deseas eliminar <strong>{{ producto.nombre }}</strong>?</small>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between mt-4">
+                        <a href="{% url 'inventario:index' %}" class="btn btn-secondary btn-lg">
+                            <i class="bi bi-arrow-left me-2"></i>Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-danger btn-lg">
+                            <i class="bi bi-trash me-2"></i>Eliminar Producto
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .card.border-danger {
+        border-width: 2px;
+    }
+    
+    .btn-danger:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(220, 53, 69, 0.4);
+    }
+    
+    .alert-danger {
+        border-left: 4px solid #dc3545;
+    }
+</style>
+{% endblock %}

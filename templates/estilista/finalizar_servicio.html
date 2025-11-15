@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Finalizar Servicio - Clínica Estética{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h3 class="mb-0">
+                        <i class="bi bi-check-circle me-2"></i>Finalizar Servicio
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <!-- Información del Servicio -->
+                    <div class="alert alert-info">
+                        <h5><i class="bi bi-info-circle me-2"></i>Resumen del Servicio</h5>
+                        <p class="mb-0">
+                            <strong>Cliente:</strong> {{ servicio.cliente.username }}<br>
+                            <strong>Servicio:</strong> {{ servicio.get_tipo_servicio_display }}<br>
+                            <strong>Fecha:</strong> {{ servicio.fecha_servicio|date:"d/m/Y H:i" }}<br>
+                            {% if servicio.descripcion %}
+                            <strong>Descripción:</strong> {{ servicio.descripcion }}
+                            {% endif %}
+                        </p>
+                    </div>
+
+                    <!-- Productos Utilizados -->
+                    <h5 class="mb-3"><i class="bi bi-box-seam me-2"></i>Productos Utilizados</h5>
+                    {% if productos_usados %}
+                    <div class="table-responsive mb-4">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Producto</th>
+                                    <th>Cantidad</th>
+                                    <th>Precio Unit.</th>
+                                    <th>Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for pc in productos_usados %}
+                                <tr>
+                                    <td>{{ pc.producto.nombre }}</td>
+                                    <td>{{ pc.cantidad }}</td>
+                                    <td>${{ pc.producto.precio }}</td>
+                                    <td><strong>${{ pc.total }}</strong></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot>
+                                <tr class="table-success">
+                                    <td colspan="3" class="text-end"><strong>TOTAL:</strong></td>
+                                    <td><h5 class="mb-0">${{ total }}</h5></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        No se utilizaron productos en este servicio.
+                    </div>
+                    {% endif %}
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="alert alert-success">
+                            <i class="bi bi-check-circle-fill me-2"></i>
+                            Al finalizar este servicio, quedará registrado en tu historial y el cliente podrá verlo.
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'clientes:registrar_productos_servicio' servicio.id %}" class="btn btn-secondary btn-lg">
+                                <i class="bi bi-arrow-left me-1"></i> Volver
+                            </a>
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="bi bi-check-circle me-1"></i> Confirmar y Finalizar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
