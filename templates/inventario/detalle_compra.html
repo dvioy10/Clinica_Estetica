@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Detalle de Compra - Clínica Estética{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="bi bi-receipt me-2"></i>Detalle de Compra #{{ compra.id }}</h1>
+        <div>
+            <a href="{% url 'inventario:mis_compras' %}" class="btn btn-info me-2">
+                <i class="bi bi-bag-check me-1"></i> Mis Compras
+            </a>
+            <a href="{% url 'inventario:catalogo_productos' %}" class="btn btn-secondary">
+                <i class="bi bi-shop me-1"></i> Catálogo
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-box-seam me-2"></i>Productos Comprados</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Precio Unitario</th>
+                                <th>Cantidad</th>
+                                <th>Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                            <tr>
+                                <td>
+                                    <strong>{{ item.producto.nombre }}</strong><br>
+                                    <small class="text-muted">{{ item.producto.tipo }}</small>
+                                </td>
+                                <td>${{ item.precio_unitario }}</td>
+                                <td>{{ item.cantidad }}</td>
+                                <td><strong>${{ item.subtotal }}</strong></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Información de la Compra</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Fecha:</strong><br>{{ compra.fecha_compra|date:"d/m/Y H:i" }}</p>
+                    <p><strong>Cliente:</strong><br>{{ compra.cliente.get_full_name }}</p>
+                    <p><strong>Estado:</strong><br>
+                        {% if compra.estado == 'completada' %}
+                        <span class="badge bg-success">Completada</span>
+                        {% elif compra.estado == 'pendiente' %}
+                        <span class="badge bg-warning">Pendiente</span>
+                        {% else %}
+                        <span class="badge bg-danger">Cancelada</span>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="bi bi-calculator me-2"></i>Resumen de Pago</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Subtotal:</span>
+                        <strong>${{ compra.subtotal }}</strong>
+                    </div>
+                    
+                    {% if compra.descuento_cumpleaños %}
+                    <div class="d-flex justify-content-between mb-2 text-success">
+                        <span>🎉 Descuento Cumpleaños ({{ compra.porcentaje_descuento }}%):</span>
+                        <strong>-${{ compra.subtotal|floatformat:2|add:"-"|add:compra.total|floatformat:2 }}</strong>
+                    </div>
+                    {% endif %}
+                    
+                    <hr>
+                    
+                    <div class="d-flex justify-content-between">
+                        <span class="h5">Total Pagado:</span>
+                        <strong class="h5 text-primary">${{ compra.total }}</strong>
+                    </div>
+
+                    {% if compra.descuento_cumpleaños %}
+                    <div class="alert alert-success mt-3 mb-0">
+                        <i class="bi bi-gift-fill me-2"></i>
+                        <small>Se aplicó el descuento por cumpleaños</small>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if compra.notas %}
+    <div class="card mt-4">
+        <div class="card-body">
+            <h5><i class="bi bi-journal-text me-2"></i>Notas</h5>
+            <p>{{ compra.notas }}</p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

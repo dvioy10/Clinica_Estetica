@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Mis Compras - Clínica Estética{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="bi bi-bag-check me-2"></i>Mis Compras</h1>
+        <div>
+            <a href="{% url 'inventario:carrito_compra' %}" class="btn btn-primary me-2">
+                <i class="bi bi-cart3 me-1"></i> Mi Carrito
+            </a>
+            <a href="{% url 'inventario:catalogo_productos' %}" class="btn btn-secondary">
+                <i class="bi bi-shop me-1"></i> Catálogo
+            </a>
+        </div>
+    </div>
+
+    {% if compras %}
+    <div class="row">
+        {% for compra in compras %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100">
+                <div class="card-header {% if compra.estado == 'completada' %}bg-success{% elif compra.estado == 'pendiente' %}bg-warning{% else %}bg-danger{% endif %} text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-receipt me-2"></i>Compra #{{ compra.id }}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Fecha:</strong><br>{{ compra.fecha_compra|date:"d/m/Y H:i" }}</p>
+                    
+                    <p><strong>Estado:</strong><br>
+                        {% if compra.estado == 'completada' %}
+                        <span class="badge bg-success">Completada</span>
+                        {% elif compra.estado == 'pendiente' %}
+                        <span class="badge bg-warning">Pendiente</span>
+                        {% else %}
+                        <span class="badge bg-danger">Cancelada</span>
+                        {% endif %}
+                    </p>
+                    
+                    <p><strong>Productos:</strong> {{ compra.items.count }}</p>
+                    
+                    {% if compra.descuento_cumpleaños %}
+                    <div class="alert alert-success p-2">
+                        <i class="bi bi-gift-fill me-1"></i>
+                        <small>Descuento de cumpleaños aplicado ({{ compra.porcentaje_descuento }}%)</small>
+                    </div>
+                    {% endif %}
+                    
+                    <hr>
+                    
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-muted">Total:</span>
+                        <strong class="h5 text-primary mb-0">${{ compra.total }}</strong>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent">
+                    <a href="{% url 'inventario:detalle_compra' compra.id %}" class="btn btn-primary w-100">
+                        <i class="bi bi-eye me-1"></i> Ver Detalle
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info text-center">
+        <i class="bi bi-bag-x" style="font-size: 3rem;"></i>
+        <h4 class="mt-3">No tienes compras registradas</h4>
+        <p>Comienza a comprar productos desde nuestro catálogo.</p>
+        <a href="{% url 'inventario:catalogo_productos' %}" class="btn btn-primary">
+            <i class="bi bi-shop me-1"></i> Ver Catálogo
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

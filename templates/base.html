@@ -154,6 +154,18 @@
                             <i class="bi bi-plus-circle me-1"></i>Agregar Producto
                         </a>
                     </li>
+                    {% endif %}
+                    
+                    {# Menú de Gestión de Usuarios - Solo para Administradores #}
+                    {% if user.is_superuser or user.groups.all.0.name == 'Administrador' %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'inventario:listar_usuarios' %}">
+                            <i class="bi bi-people-fill me-1"></i>Gestión de Empleados
+                        </a>
+                    </li>
+                    {% endif %}
+                    
+                    {% if user.is_staff or user.is_superuser %}
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" id="clientesDropdown" role="button" data-bs-toggle="dropdown">
                             <i class="bi bi-people-fill me-1"></i>Clientes
@@ -178,15 +190,15 @@
                         </ul>
                     </li>
                     {% else %}
-                        {% if user.is_authenticated and not user.is_staff and not user.is_superuser %}
+                        {% if user.is_authenticated %}
                         <li class="nav-item">
                             <a class="nav-link" href="{% url 'inventario:catalogo_productos' %}">
                                 <i class="bi bi-cart me-1"></i>Catálogo de Productos
                             </a>
                         </li>
                         
-                        {# Menú para ESTILISTAS - Solo si username contiene 'estilista' o tiene servicios realizados #}
-                        {% if 'estilista' in user.username|lower or user.servicios_realizados.exists %}
+                        {# Menú para ESTILISTAS - Verificar por grupo #}
+                        {% if user.groups.all.0.name == 'Estilista' %}
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" id="estilistDropdown" role="button" data-bs-toggle="dropdown">
                                 <i class="bi bi-scissors me-1"></i>Servicios
@@ -204,7 +216,7 @@
                                 </a></li>
                             </ul>
                         </li>
-                        {% else %}
+                        {% elif user.groups.all.0.name == 'Cliente' %}
                         {# Menú para CLIENTES - Ver servicios recibidos y catálogo #}
                         <li class="nav-item">
                             <a class="nav-link" href="{% url 'clientes:catalogo_servicios' %}">
@@ -223,8 +235,10 @@
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
                             <i class="bi bi-person-circle me-1"></i>{{ user.first_name|default:user.username }}
-                            {% if user.is_staff or user.is_superuser %}
-                                <span class="badge bg-warning text-dark ms-1">Admin</span>
+                            {% if user.groups.all.0.name == 'Administrador' %}
+                                <span class="badge bg-danger ms-1">Admin</span>
+                            {% elif user.groups.all.0.name == 'Estilista' %}
+                                <span class="badge bg-warning text-dark ms-1">Estilista</span>
                             {% endif %}
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end">

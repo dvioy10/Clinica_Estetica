@@ -1,6 +1,6 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
-from django.contrib.auth.models import User
+from django.contrib.auth.models import User, Group
 
 
 class RegistroForm(UserCreationForm):
@@ -27,6 +27,24 @@ class RegistroForm(UserCreationForm):
         widget=forms.TextInput(attrs={
             'class': 'form-control',
             'placeholder': 'Tu apellido'
+        })
+    )
+    fecha_nacimiento = forms.DateField(
+        required=True,
+        label='Fecha de Nacimiento',
+        widget=forms.DateInput(attrs={
+            'class': 'form-control',
+            'type': 'date',
+            'placeholder': 'YYYY-MM-DD'
+        })
+    )
+    telefono = forms.CharField(
+        max_length=15,
+        required=False,
+        label='Teléfono',
+        widget=forms.TextInput(attrs={
+            'class': 'form-control',
+            'placeholder': '123456789'
         })
     )
 
@@ -63,6 +81,14 @@ class RegistroForm(UserCreationForm):
         user.last_name = self.cleaned_data['last_name']
         if commit:
             user.save()
+            # Asignar el grupo "Cliente" automáticamente
+            grupo_cliente, created = Group.objects.get_or_create(name='Cliente')
+            user.groups.add(grupo_cliente)
+            # Guardar datos adicionales en el perfil
+            perfil = user.perfil
+            perfil.fecha_nacimiento = self.cleaned_data.get('fecha_nacimiento')
+            perfil.telefono = self.cleaned_data.get('telefono')
+            perfil.save()
         return user
 
 

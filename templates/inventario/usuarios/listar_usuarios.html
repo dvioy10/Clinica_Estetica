@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Empleados y Clientes - Clínica Estética{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="bi bi-people me-2"></i>Gestión de Empleados y Clientes</h1>
+        <a href="{% url 'inventario:landing' %}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Volver al Inicio
+        </a>
+    </div>
+
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle me-2"></i>
+        Aquí puedes gestionar TODOS los usuarios del sistema: cambiar roles, editar información y administrar datos laborales.
+    </div>
+
+    <!-- Buscador -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-10">
+                    <input type="text" 
+                           class="form-control" 
+                           name="q" 
+                           placeholder="Buscar por nombre, usuario o email..."
+                           value="{{ busqueda }}">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search me-1"></i> Buscar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tarjetas de Estadísticas -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-0"><i class="bi bi-people me-2"></i>Total Usuarios</h6>
+                            <h2 class="mt-2 mb-0">{{ total_usuarios }}</h2>
+                        </div>
+                        <i class="bi bi-people" style="font-size: 3rem; opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-2">
+            <div class="card text-white bg-danger">
+                <div class="card-body text-center">
+                    <h6 class="card-title mb-0">Admins</h6>
+                    <h2 class="mt-2 mb-0">{{ total_administradores }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-2">
+            <div class="card text-white bg-warning">
+                <div class="card-body text-center">
+                    <h6 class="card-title mb-0">Estilistas</h6>
+                    <h2 class="mt-2 mb-0">{{ total_estilistas }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-2">
+            <div class="card text-white bg-success">
+                <div class="card-body text-center">
+                    <h6 class="card-title mb-0">Clientes</h6>
+                    <h2 class="mt-2 mb-0">{{ total_clientes }}</h2>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card text-white bg-secondary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-0"><i class="bi bi-exclamation-triangle me-2"></i>Sin Rol</h6>
+                            <h2 class="mt-2 mb-0">{{ sin_rol }}</h2>
+                        </div>
+                        <i class="bi bi-person-x" style="font-size: 3rem; opacity: 0.3;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="bi bi-person-lines-fill me-2"></i>Todos los Usuarios del Sistema</h5>
+        </div>
+        <div class="card-body">
+            {% if usuarios_con_info %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Usuario</th>
+                            <th>Nombre Completo</th>
+                            <th>Email</th>
+                            <th>Rol Actual</th>
+                            <th>Cambiar Rol</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for info in usuarios_con_info %}
+                        <tr>
+                            <td>{{ info.usuario.id }}</td>
+                            <td><strong>{{ info.usuario.username }}</strong></td>
+                            <td>{{ info.usuario.get_full_name|default:"No especificado" }}</td>
+                            <td>
+                                {% if info.usuario.email %}
+                                    {{ info.usuario.email }}
+                                {% else %}
+                                    <span class="text-muted">Sin email</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if info.rol == 'Administrador' %}
+                                    <span class="badge bg-danger">Administrador</span>
+                                {% elif info.rol == 'Estilista' %}
+                                    <span class="badge bg-warning text-dark">Estilista</span>
+                                {% elif info.rol == 'Cliente' %}
+                                    <span class="badge bg-success">Cliente</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Sin Rol</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <form method="POST" 
+                                      action="{% url 'inventario:asignar_rol_rapido' info.usuario.id %}" 
+                                      class="d-flex gap-2"
+                                      onsubmit="return confirm('¿Cambiar el rol de {{ info.usuario.username }}?');">
+                                    {% csrf_token %}
+                                    <select name="rol" class="form-select form-select-sm" required>
+                                        <option value="">-- Cambiar a --</option>
+                                        <option value="Administrador" {% if info.rol == 'Administrador' %}selected{% endif %}>Administrador</option>
+                                        <option value="Estilista" {% if info.rol == 'Estilista' %}selected{% endif %}>Estilista</option>
+                                        <option value="Cliente" {% if info.rol == 'Cliente' %}selected{% endif %}>Cliente</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-sm btn-primary">
+                                        <i class="bi bi-check"></i>
+                                    </button>
+                                </form>
+                            </td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <a href="{% url 'inventario:editar_usuario' info.usuario.id %}" 
+                                       class="btn btn-sm btn-secondary" 
+                                       title="Editar información básica">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    {% if info.rol == 'Estilista' %}
+                                    <a href="{% url 'inventario:gestionar_colaborador' info.usuario.id %}" 
+                                       class="btn btn-sm btn-info" 
+                                       title="Gestionar datos laborales">
+                                        <i class="bi bi-briefcase"></i>
+                                    </a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% if not usuarios_con_info %}
+            <div class="alert alert-info text-center">
+                <i class="bi bi-info-circle me-2"></i>
+                No se encontraron usuarios.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="alert alert-info mt-4">
+        <h5><i class="bi bi-info-circle me-2"></i>Información sobre roles:</h5>
+        <ul class="mb-0">
+            <li><strong>Administrador:</strong> Acceso completo al sistema, gestión de inventario, usuarios y configuración.</li>
+            <li><strong>Estilista:</strong> Gestión de servicios, productos y atención a clientes.</li>
+            <li><strong>Cliente:</strong> Realización de compras y consulta de historial personal.</li>
+            <li><strong>Cambiar Rol:</strong> Selecciona el nuevo rol en el dropdown y haz clic en el botón de confirmar.</li>
+            <li><strong>Gestionar (maletín):</strong> Solo disponible para Estilistas - administra datos laborales (cargo, salario, horario, etc.).</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

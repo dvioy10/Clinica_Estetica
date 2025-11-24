@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.db.models import Q, Sum
-from django.contrib.auth.models import User
+from django.contrib.auth.models import User, Group
 from django.contrib.auth.decorators import login_required
 from .models import Cliente, ProductoConsumido, Servicio, CatalogoServicio
 from .forms import ClienteForm, ProductoConsumidoForm
@@ -40,21 +40,25 @@ def estilista_requerido(function):
 
 @admin_requerido
 def lista_clientes(request):
-    """Vista para listar todos los usuarios clientes (no administradores)"""
+    """Vista para listar todos los usuarios con rol de Cliente"""
     query = request.GET.get('q', '')
     
-    # Obtener solo usuarios que NO son staff ni superuser (clientes regulares)
-    if query:
-        clientes = User.objects.filter(
-            Q(is_staff=False) & Q(is_superuser=False)
-        ).filter(
-            Q(username__icontains=query) |
-            Q(email__icontains=query) |
-            Q(first_name__icontains=query) |
-            Q(last_name__icontains=query)
-        )
+    # Obtener el grupo de Cliente
+    grupo_cliente = Group.objects.filter(name='Cliente').first()
+    
+    # Filtrar solo usuarios que pertenecen al grupo Cliente
+    if grupo_cliente:
+        if query:
+            clientes = User.objects.filter(groups=grupo_cliente).filter(
+                Q(username__icontains=query) |
+                Q(email__icontains=query) |
+                Q(first_name__icontains=query) |
+                Q(last_name__icontains=query)
+            )
+        else:
+            clientes = User.objects.filter(groups=grupo_cliente)
     else:
-        clientes = User.objects.filter(is_staff=False, is_superuser=False)
+        clientes = User.objects.none()
     
     # Calcular estadísticas
     total_clientes = clientes.count()
@@ -74,14 +78,16 @@ def lista_clientes(request):
 @admin_requerido
 def detalle_cliente(request, cliente_id):
     """Vista para ver el detalle de un usuario cliente"""
-    cliente = get_object_or_404(User, id=cliente_id, is_staff=False, is_superuser=False)
+    grupo_cliente = Group.objects.filter(name='Cliente').first()
+    cliente = get_object_or_404(User, id=cliente_id, groups=grupo_cliente)
     return render(request, 'clientes/detalle_cliente.html', {'cliente': cliente})
 
 
 @admin_requerido
 def modificar_cliente(request, cliente_id):
     """Vista para modificar el estado de un cliente"""
-    cliente = get_object_or_404(User, id=cliente_id, is_staff=False, is_superuser=False)
+    grupo_cliente = Group.objects.filter(name='Cliente').first()
+    cliente = get_object_or_404(User, id=cliente_id, groups=grupo_cliente)
     if request.method == 'POST':
         # Cambiar estado activo/inactivo
         cliente.is_active = not cliente.is_active
@@ -95,7 +101,8 @@ def modificar_cliente(request, cliente_id):
 @admin_requerido
 def eliminar_cliente(request, cliente_id):
     """Vista para eliminar un usuario cliente"""
-    cliente = get_object_or_404(User, id=cliente_id, is_staff=False, is_superuser=False)
+    grupo_cliente = Group.objects.filter(name='Cliente').first()
+    cliente = get_object_or_404(User, id=cliente_id, groups=grupo_cliente)
     if request.method == 'POST':
         nombre = cliente.username
         cliente.delete()
@@ -188,11 +195,12 @@ def buscar_cliente(request):
     productos_consumidos = []
     total_gastado = 0
     
-    if query:
-        # Buscar clientes
-        clientes = User.objects.filter(
-            Q(is_staff=False) & Q(is_superuser=False)
-        ).filter(
+    # Obtener el grupo de Cliente
+    grupo_cliente = Group.objects.filter(name='Cliente').first()
+    
+    if query and grupo_cliente:
+        # Buscar clientes solo del grupo Cliente
+        clientes = User.objects.filter(groups=grupo_cliente).filter(
             Q(username__icontains=query) |
             Q(email__icontains=query) |
             Q(first_name__icontains=query) |
@@ -202,7 +210,7 @@ def buscar_cliente(request):
         # Si hay un cliente_id en el GET, mostrar sus detalles
         cliente_id = request.GET.get('cliente_id')
         if cliente_id:
-            cliente_seleccionado = get_object_or_404(User, id=cliente_id, is_staff=False, is_superuser=False)
+            cliente_seleccionado = get_object_or_404(User, id=cliente_id, groups=grupo_cliente)
             productos_consumidos = ProductoConsumido.objects.filter(cliente=cliente_seleccionado)
             total_gastado = sum([p.total() for p in productos_consumidos])
     else:
@@ -238,10 +246,11 @@ def buscar_cliente_servicio(request):
     query = request.GET.get('q', '')
     clientes = []
     
-    if query:
-        clientes = User.objects.filter(
-            Q(is_staff=False) & Q(is_superuser=False)
-        ).filter(
+    # Obtener el grupo de Cliente
+    grupo_cliente = Group.objects.filter(name='Cliente').first()
+    
+    if query and grupo_cliente:
+        clientes = User.objects.filter(groups=grupo_cliente).filter(
             Q(username__icontains=query) |
             Q(email__icontains=query) |
             Q(first_name__icontains=query) |
@@ -258,7 +267,8 @@ def buscar_cliente_servicio(request):
 @estilista_requerido
 def iniciar_servicio(request, cliente_id):
     """Vista para estilistas: Iniciar un nuevo servicio"""
-    cliente = get_object_or_404(User, id=cliente_id, is_staff=False, is_superuser=False)
+    grupo_cliente = Group.objects.filter(name='Cliente').first()
+    cliente = get_object_or_404(User, id=cliente_id, groups=grupo_cliente)
     
     if request.method == 'POST':
         tipo_servicio = request.POST.get('tipo_servicio')

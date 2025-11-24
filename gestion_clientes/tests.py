@@ -233,4 +233,214 @@ class ProductoConsumidoTest(TestCase):
         self.assertEqual(self.servicio.total(), total_esperado)
 
 
+class BuscarClienteViewTest(TestCase):
+    """Pruebas para la vista de buscar cliente"""
+    
+    def setUp(self):
+        from django.contrib.auth.models import Group
+        
+        # Crear grupos
+        self.grupo_admin = Group.objects.create(name='Administrador')
+        self.grupo_cliente = Group.objects.create(name='Cliente')
+        self.grupo_estilista = Group.objects.create(name='Estilista')
+        
+        # Crear usuario administrador
+        self.admin = User.objects.create_user(
+            username='admin_test',
+            password='admin123',
+            is_staff=True,
+            is_superuser=True
+        )
+        self.admin.groups.add(self.grupo_admin)
+        
+        # Crear clientes de prueba
+        self.cliente1 = User.objects.create_user(
+            username='cliente1',
+            password='test123',
+            first_name='Juan',
+            last_name='Pérez',
+            email='juan@test.com'
+        )
+        self.cliente1.groups.add(self.grupo_cliente)
+        
+        self.cliente2 = User.objects.create_user(
+            username='cliente2',
+            password='test123',
+            first_name='María',
+            last_name='González',
+            email='maria@test.com'
+        )
+        self.cliente2.groups.add(self.grupo_cliente)
+        
+        # Crear un estilista (no debería aparecer en búsqueda)
+        self.estilista = User.objects.create_user(
+            username='estilista1',
+            password='test123',
+            first_name='Carlos',
+            last_name='López',
+            is_staff=False
+        )
+        self.estilista.groups.add(self.grupo_estilista)
+        
+        # Crear producto para consumos
+        self.producto = Producto.objects.create(
+            nombre='Shampoo Test',
+            tipo='Producto',
+            descripcion='Shampoo de prueba',
+            precio=Decimal('25.00'),
+            cantidad_en_stock=100
+        )
+        
+        # Crear servicio y consumos para cliente1
+        self.servicio = Servicio.objects.create(
+            cliente=self.cliente1,
+            tipo_servicio='corte',
+            descripcion='Corte de cabello',
+            estilista=self.estilista
+        )
+        
+        ProductoConsumido.objects.create(
+            cliente=self.cliente1,
+            producto=self.producto,
+            cantidad=2,
+            servicio=self.servicio,
+            registrado_por=self.estilista
+        )
+        
+        self.client = Client()
+    
+    def test_buscar_cliente_sin_autenticacion(self):
+        """Verifica que usuarios no autenticados son redirigidos"""
+        response = self.client.get(reverse('clientes:buscar_cliente'))
+        self.assertEqual(response.status_code, 302)  # Redirección al login
+    
+    def test_buscar_cliente_sin_query(self):
+        """Verifica que sin búsqueda no hay resultados"""
+        self.client.login(username='admin_test', password='admin123')
+        response = self.client.get(reverse('clientes:buscar_cliente'))
+        
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Buscar Cliente')
+        self.assertEqual(len(response.context['clientes']), 0)
+    
+    def test_buscar_cliente_por_nombre(self):
+        """Verifica búsqueda de cliente por nombre"""
+        self.client.login(username='admin_test', password='admin123')
+        response = self.client.get(
+            reverse('clientes:buscar_cliente'),
+            {'q': 'Juan'}
+        )
+        
+        self.assertEqual(response.status_code, 200)
+        clientes = response.context['clientes']
+        self.assertEqual(clientes.count(), 1)
+        self.assertEqual(clientes.first().username, 'cliente1')
+    
+    def test_buscar_cliente_por_apellido(self):
+        """Verifica búsqueda de cliente por apellido"""
+        self.client.login(username='admin_test', password='admin123')
+        response = self.client.get(
+            reverse('clientes:buscar_cliente'),
+            {'q': 'González'}
+        )
+        
+        self.assertEqual(response.status_code, 200)
+        clientes = response.context['clientes']
+        self.assertEqual(clientes.count(), 1)
+        self.assertEqual(clientes.first().username, 'cliente2')
+    
+    def test_buscar_cliente_por_username(self):
+        """Verifica búsqueda de cliente por nombre de usuario"""
+        self.client.login(username='admin_test', password='admin123')
+        response = self.client.get(
+            reverse('clientes:buscar_cliente'),
+            {'q': 'cliente1'}
+        )
+        
+        self.assertEqual(response.status_code, 200)
+        clientes = response.context['clientes']
+        self.assertEqual(clientes.count(), 1)
+        self.assertEqual(clientes.first().username, 'cliente1')
+    
+    def test_buscar_cliente_por_email(self):
+        """Verifica búsqueda de cliente por email"""
+        self.client.login(username='admin_test', password='admin123')
+        response = self.client.get(
+            reverse('clientes:buscar_cliente'),
+            {'q': 'maria@test.com'}
+        )
+        
+        self.assertEqual(response.status_code, 200)
+        clientes = response.context['clientes']
+        self.assertEqual(clientes.count(), 1)
+        self.assertEqual(clientes.first().email, 'maria@test.com')
+    
+    def test_buscar_no_incluye_estilistas(self):
+        """Verifica que la búsqueda NO incluye estilistas"""
+        self.client.login(username='admin_test', password='admin123')
+        response = self.client.get(
+            reverse('clientes:buscar_cliente'),
+            {'q': 'Carlos'}  # Nombre del estilista
+        )
+        
+        self.assertEqual(response.status_code, 200)
+        clientes = response.context['clientes']
+        self.assertEqual(clientes.count(), 0)  # No debe encontrar al estilista
+    
+    def test_buscar_cliente_case_insensitive(self):
+        """Verifica que la búsqueda no distingue mayúsculas/minúsculas"""
+        self.client.login(username='admin_test', password='admin123')
+        response = self.client.get(
+            reverse('clientes:buscar_cliente'),
+            {'q': 'juan'}  # Minúsculas
+        )
+        
+        self.assertEqual(response.status_code, 200)
+        clientes = response.context['clientes']
+        self.assertEqual(clientes.count(), 1)
+    
+    def test_buscar_cliente_con_detalles(self):
+        """Verifica que se muestran detalles del cliente seleccionado"""
+        self.client.login(username='admin_test', password='admin123')
+        response = self.client.get(
+            reverse('clientes:buscar_cliente'),
+            {'q': 'cliente1', 'cliente_id': self.cliente1.id}
+        )
+        
+        self.assertEqual(response.status_code, 200)
+        self.assertIsNotNone(response.context['cliente_seleccionado'])
+        self.assertEqual(response.context['cliente_seleccionado'].id, self.cliente1.id)
+        
+        # Verificar que se cargan los productos consumidos
+        productos_consumidos = response.context['productos_consumidos']
+        self.assertEqual(productos_consumidos.count(), 1)
+        
+        # Verificar cálculo del total gastado
+        total_gastado = response.context['total_gastado']
+        self.assertEqual(total_gastado, Decimal('50.00'))  # 2 productos * 25.00
+    
+    def test_buscar_cliente_id_invalido(self):
+        """Verifica que un ID de cliente inválido devuelve 404"""
+        self.client.login(username='admin_test', password='admin123')
+        response = self.client.get(
+            reverse('clientes:buscar_cliente'),
+            {'q': 'test', 'cliente_id': 99999}
+        )
+        
+        self.assertEqual(response.status_code, 404)
+    
+    def test_buscar_multiples_resultados(self):
+        """Verifica búsqueda que retorna múltiples resultados"""
+        self.client.login(username='admin_test', password='admin123')
+        response = self.client.get(
+            reverse('clientes:buscar_cliente'),
+            {'q': 'cliente'}  # Debería encontrar cliente1 y cliente2
+        )
+        
+        self.assertEqual(response.status_code, 200)
+        clientes = response.context['clientes']
+        self.assertEqual(clientes.count(), 2)
+
+
+
 

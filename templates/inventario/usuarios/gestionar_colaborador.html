@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}Gestionar Colaborador - Clínica Estética{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="bi bi-briefcase me-2"></i>Gestionar Colaborador</h1>
+        <a href="{% url 'inventario:listar_usuarios' %}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Volver a la Lista
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">
+                        <i class="bi bi-person-badge me-2"></i>
+                        {{ usuario.get_full_name|default:usuario.username }}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Administra la información laboral y personal del colaborador (estilista/recepcionista).
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.cargo.id_for_label }}" class="form-label">
+                                    <i class="bi bi-tag me-1"></i>{{ form.cargo.label }}
+                                </label>
+                                {{ form.cargo }}
+                                {% if form.cargo.errors %}
+                                    <div class="text-danger small">{{ form.cargo.errors }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.salario.id_for_label }}" class="form-label">
+                                    <i class="bi bi-currency-dollar me-1"></i>{{ form.salario.label }}
+                                </label>
+                                {{ form.salario }}
+                                {% if form.salario.errors %}
+                                    <div class="text-danger small">{{ form.salario.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.fecha_contratacion.id_for_label }}" class="form-label">
+                                    <i class="bi bi-calendar-check me-1"></i>{{ form.fecha_contratacion.label }}
+                                </label>
+                                {{ form.fecha_contratacion }}
+                                {% if form.fecha_contratacion.errors %}
+                                    <div class="text-danger small">{{ form.fecha_contratacion.errors }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.horario.id_for_label }}" class="form-label">
+                                    <i class="bi bi-clock me-1"></i>{{ form.horario.label }}
+                                </label>
+                                {{ form.horario }}
+                                {% if form.horario.errors %}
+                                    <div class="text-danger small">{{ form.horario.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.especialidad.id_for_label }}" class="form-label">
+                                <i class="bi bi-star me-1"></i>{{ form.especialidad.label }}
+                            </label>
+                            {{ form.especialidad }}
+                            {% if form.especialidad.errors %}
+                                <div class="text-danger small">{{ form.especialidad.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.notas.id_for_label }}" class="form-label">
+                                <i class="bi bi-journal-text me-1"></i>{{ form.notas.label }}
+                            </label>
+                            {{ form.notas }}
+                            {% if form.notas.errors %}
+                                <div class="text-danger small">{{ form.notas.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3 form-check">
+                            {{ form.activo }}
+                            <label class="form-check-label" for="{{ form.activo.id_for_label }}">
+                                <i class="bi bi-check-circle me-1"></i>{{ form.activo.label }}
+                            </label>
+                            <small class="d-block text-muted">Si está inactivo, no aparecerá en listados de colaboradores disponibles</small>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="bi bi-check-circle me-2"></i>Guardar Información
+                            </button>
+                            <a href="{% url 'inventario:listar_usuarios' %}" class="btn btn-outline-secondary">
+                                Cancelar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0"><i class="bi bi-person-circle me-2"></i>Datos del Usuario</h6>
+                </div>
+                <div class="card-body">
+                    <p><strong>Usuario:</strong> {{ usuario.username }}</p>
+                    <p><strong>Nombre:</strong> {{ usuario.get_full_name|default:"Sin nombre" }}</p>
+                    <p><strong>Email:</strong> {{ usuario.email }}</p>
+                    <p><strong>Rol:</strong> <span class="badge bg-warning text-dark">Estilista</span></p>
+                </div>
+            </div>
+            
+            <div class="card mt-3">
+                <div class="card-body">
+                    <h6><i class="bi bi-info-circle me-2"></i>Información</h6>
+                    <p class="small text-muted mb-0">
+                        Estos datos son exclusivos para colaboradores (estilistas y recepcionistas) y te ayudan a mantener un registro del personal.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

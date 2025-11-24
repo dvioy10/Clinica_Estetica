@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Usuario - Clínica Estética{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="bi bi-person-gear me-2"></i>Editar Usuario</h1>
+        <a href="{% url 'inventario:listar_usuarios' %}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Volver a la Lista
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-person-badge me-2"></i>Usuario: {{ usuario_editado.username }}</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <h5 class="mb-3"><i class="bi bi-info-circle me-2"></i>Información Básica</h5>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form_basico.first_name.id_for_label }}" class="form-label">
+                                    {{ form_basico.first_name.label }}
+                                </label>
+                                {{ form_basico.first_name }}
+                                {% if form_basico.first_name.errors %}
+                                    <div class="text-danger small">{{ form_basico.first_name.errors }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form_basico.last_name.id_for_label }}" class="form-label">
+                                    {{ form_basico.last_name.label }}
+                                </label>
+                                {{ form_basico.last_name }}
+                                {% if form_basico.last_name.errors %}
+                                    <div class="text-danger small">{{ form_basico.last_name.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form_basico.email.id_for_label }}" class="form-label">
+                                {{ form_basico.email.label }}
+                            </label>
+                            {{ form_basico.email }}
+                            {% if form_basico.email.errors %}
+                                <div class="text-danger small">{{ form_basico.email.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3 form-check">
+                            {{ form_basico.is_active }}
+                            <label class="form-check-label" for="{{ form_basico.is_active.id_for_label }}">
+                                {{ form_basico.is_active.label }}
+                            </label>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <h5 class="mb-3"><i class="bi bi-shield-check me-2"></i>Cambiar Rol</h5>
+                        
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            <strong>Rol Actual:</strong> <span class="badge bg-dark">{{ rol_actual }}</span>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form_rol.rol.id_for_label }}" class="form-label">
+                                {{ form_rol.rol.label }}
+                            </label>
+                            {{ form_rol.rol }}
+                            {% if form_rol.rol.errors %}
+                                <div class="text-danger small">{{ form_rol.rol.errors }}</div>
+                            {% endif %}
+                            <small class="text-muted">
+                                <ul class="mt-2 mb-0">
+                                    <li><strong>Administrador:</strong> Acceso total al sistema</li>
+                                    <li><strong>Estilista:</strong> Gestión de servicios, sin compras</li>
+                                    <li><strong>Cliente:</strong> Compras y servicios</li>
+                                </ul>
+                            </small>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg" onclick="return confirm('¿Confirmar los cambios en este usuario?')">
+                                <i class="bi bi-check-circle me-2"></i>Guardar Cambios
+                            </button>
+                            <a href="{% url 'inventario:listar_usuarios' %}" class="btn btn-outline-secondary">
+                                Cancelar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0"><i class="bi bi-info-circle me-2"></i>Información del Usuario</h6>
+                </div>
+                <div class="card-body">
+                    <p><strong>Usuario:</strong> {{ usuario_editado.username }}</p>
+                    <p><strong>Registro:</strong> {{ usuario_editado.date_joined|date:"d/m/Y H:i" }}</p>
+                    <p><strong>Último login:</strong> 
+                        {% if usuario_editado.last_login %}
+                            {{ usuario_editado.last_login|date:"d/m/Y H:i" }}
+                        {% else %}
+                            Nunca
+                        {% endif %}
+                    </p>
+                    <p><strong>Estado:</strong> 
+                        {% if usuario_editado.is_active %}
+                            <span class="badge bg-success">Activo</span>
+                        {% else %}
+                            <span class="badge bg-danger">Inactivo</span>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+            
+            {% if rol_actual == 'Estilista' %}
+            <div class="card mt-3">
+                <div class="card-body text-center">
+                    <i class="bi bi-briefcase" style="font-size: 2rem;"></i>
+                    <h6 class="mt-2">Gestionar Datos de Colaborador</h6>
+                    <p class="small text-muted">Administra salario, horario y otros datos laborales</p>
+                    <a href="{% url 'inventario:gestionar_colaborador' usuario_editado.id %}" class="btn btn-warning btn-sm">
+                        <i class="bi bi-briefcase me-1"></i> Gestionar
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+
+{% block title %}Gestionar Roles de Usuarios{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Asignar Roles - Cuentas Sin Rol</h2>
+        <a href="{% url 'inventario:listar_usuarios' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Volver a Colaboradores
+        </a>
+    </div>
+
+    <div class="alert alert-warning">
+        <i class="fas fa-exclamation-triangle me-2"></i>
+        <strong>Esta sección muestra ÚNICAMENTE usuarios registrados que NO tienen rol asignado.</strong>
+        Aquí puedes asignarles el rol correspondiente (Administrador, Estilista o Cliente).
+    </div>
+
+    <!-- Estadísticas -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-center bg-secondary text-white">
+                <div class="card-body">
+                    <h3>{{ sin_rol }}</h3>
+                    <p class="mb-0">Sin Rol Asignado</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center bg-danger text-white">
+                <div class="card-body">
+                    <h3>{{ total_admin }}</h3>
+                    <p class="mb-0">Administradores</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center bg-warning text-white">
+                <div class="card-body">
+                    <h3>{{ total_estilista }}</h3>
+                    <p class="mb-0">Estilistas</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center bg-success text-white">
+                <div class="card-body">
+                    <h3>{{ total_cliente }}</h3>
+                    <p class="mb-0">Clientes</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Buscador -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" action="{% url 'inventario:gestionar_roles_usuarios' %}" class="row g-3">
+                <div class="col-md-10">
+                    <input type="text" 
+                           class="form-control" 
+                           name="q" 
+                           placeholder="Buscar por nombre, usuario o email..."
+                           value="{{ busqueda }}">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-search"></i> Buscar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tabla de usuarios -->
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Usuario</th>
+                            <th>Nombre Completo</th>
+                            <th>Email</th>
+                            <th>Rol Actual</th>
+                            <th>Cambiar Rol</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for usuario in usuarios %}
+                        <tr id="usuario-{{ usuario.id }}">
+                            <td>
+                                <strong>{{ usuario.username }}</strong>
+                            </td>
+                            <td>{{ usuario.get_full_name|default:"Sin nombre" }}</td>
+                            <td>{{ usuario.email|default:"Sin email" }}</td>
+                            <td>
+                                <span class="badge bg-secondary">Sin Rol</span>
+                            </td>
+                            <td>
+                                <form method="POST" 
+                                      action="{% url 'inventario:asignar_rol_rapido' usuario.id %}" 
+                                      class="d-flex gap-2"
+                                      onsubmit="return confirm('¿Asignar rol a {{ usuario.username }}?');">
+                                    {% csrf_token %}
+                                    <select name="rol" class="form-select form-select-sm" required>
+                                        <option value="">-- Seleccionar Rol --</option>
+                                        <option value="Administrador">Administrador</option>
+                                        <option value="Estilista">Estilista</option>
+                                        <option value="Cliente">Cliente</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-sm btn-primary">
+                                        <i class="fas fa-check"></i> Asignar
+                                    </button>
+                                </form>
+                            </td>
+                            <td>
+                                <a href="{% url 'inventario:editar_usuario' usuario.id %}" 
+                                   class="btn btn-sm btn-secondary" 
+                                   title="Ver Detalles">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted">
+                                <i class="fas fa-check-circle text-success"></i> No hay usuarios sin rol. Todas las cuentas tienen un rol asignado.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Información adicional -->
+    <div class="alert alert-info mt-4">
+        <h5><i class="fas fa-info-circle"></i> Información sobre roles:</h5>
+        <ul class="mb-0">
+            <li><strong>Administrador:</strong> Acceso completo al sistema, gestión de inventario, usuarios y configuración.</li>
+            <li><strong>Estilista:</strong> Gestión de servicios, productos y atención a clientes.</li>
+            <li><strong>Cliente:</strong> Realización de compras y consulta de historial personal.</li>
+        </ul>
+    </div>
+</div>
+
+<style>
+    .card {
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .table td {
+        vertical-align: middle;
+    }
+    
+    .badge {
+        font-size: 0.85rem;
+        padding: 0.4em 0.8em;
+    }
+    
+    .btn-sm {
+        padding: 0.25rem 0.5rem;
+    }
+</style>
+{% endblock %}
